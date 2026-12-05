@@ -1,0 +1,6 @@
+* text=auto
+blueprints/*.json -text
+src/client/p60/*.blueprint.json -text
+src/client/p60/*.base.json -text
+*.png binary
+*.ttf binary

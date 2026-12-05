@@ -1,0 +1,11 @@
+{
+  "models": 144,
+  "materials": 90,
+  "textures": 253,
+  "triangles": 354654,
+  "geometry_max_error": 1.1920184528335653e-07,
+  "pack_sha256": "b39aa092d5b8eb2299d744276a7247a0d272b08eb6bc855297122127d87af295",
+  "original_geometry_preserved": true,
+  "texture_payload_hashes_verified": true,
+  "failures": 0
+}

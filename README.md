@@ -2,6 +2,8 @@
 
 Rust Litematica saves bases from the game *Rust* as blueprints. A layout keeps each piece’s type, grade, position and rotation relative to a shared origin. That lets you move or rotate the whole design and compare it with a set of observed pieces. A base project can also hold several stages, such as a starter base and its first expansion.
 
+[Watch Rust Litematica in use on YouTube](https://www.youtube.com/watch?v=mt2ucuVeOxk)
+
 ![P60 blueprint library showing a 32-piece bunker and a two-stage base with 3D thumbnails](docs/client/p60/menu-library-check.png)
 
 *The blueprint library in the P60 development client. This repository contains the offline blueprint tools, preview and rendering source, and sample layouts.*

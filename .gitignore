@@ -5,6 +5,7 @@
 /releases/
 /build/
 /out/
+/.venv/
 .vs/
 __pycache__/
 *.user
@@ -17,44 +18,53 @@ __pycache__/
 .env.*
 *.pem
 *.pfx
+*.dmp
+*.sav
+*.key
+*.cfg
+*.cfg.tmp
 
-# This directory also holds the workstation's live-client integration.
-# Track the blueprint, settings, presentation and model components by name.
+# P60 sources and named test fixtures. Keep runtime captures and settings local.
 /src/client/p60/*
-!/src/client/p60/base_project.h
-!/src/client/p60/blueprint_core.h
-!/src/client/p60/blueprint_library.h
-!/src/client/p60/building_piece.h
-!/src/client/p60/construction_controls.h
-!/src/client/p60/construction_menu.h
-!/src/client/p60/construction_views.inl
-!/src/client/p60/deployable_catalog.h
-!/src/client/p60/ghost_geometry.h
-!/src/client/p60/ghost_settings.h
-!/src/client/p60/guide_mesh.generated.h
-!/src/client/p60/keybinds.h
-!/src/client/p60/model_renderer.h
-!/src/client/p60/model_scene.h
-!/src/client/p60/model_shader.h
-!/src/client/p60/model_surface.h
-!/src/client/p60/preview_core.h
-!/src/client/p60/preview_turntable.h
-!/src/client/p60/retry_settings.h
-!/src/client/p60/stage_placement.h
-!/src/client/p60/strict_json.h
-!/src/client/p60/ui_theme.h
-!/src/client/p60/user_settings.h
-!/src/client/p60/*.blueprint.json
-!/src/client/p60/*.base.json
+!/src/client/p60/CMakeLists.txt
+!/src/client/p60/*.cpp
+!/src/client/p60/*.h
+!/src/client/p60/*.inl
+!/src/client/p60/custom-26.blueprint.json
+!/src/client/p60/input.blueprint.json
+!/src/client/p60/saved-tc-fixture.json
+!/src/client/p60/saved-tc-repro.blueprint.json
+!/src/client/p60/staged-repro.base.json
+!/src/client/p60/triangle-repro.blueprint.json
 !/src/client/p60/floorstack-test/
 /src/client/p60/floorstack-test/*
 !/src/client/p60/floorstack-test/offset.blueprint.json
-!/src/client/p60/models/
-/src/client/p60/models/model-assets.bin
 !/src/client/p60/tests/
 /src/client/p60/tests/*
-!/src/client/p60/tests/preview_core_test.cpp
-!/src/client/p60/tests/settings_test.cpp
+!/src/client/p60/tests/*.cpp
+!/src/client/p60/tests/*.h
+
+# Local model exports, including the embedded game asset pack, stay off GitHub.
+!/src/client/p60/models/
+/src/client/p60/models/*
+!/src/client/p60/models/*.py
+!/src/client/p60/models/*.h
+!/src/client/p60/models/*.cpp
+!/src/client/p60/models/*.rc
+!/src/client/p60/models/requirements.txt
+!/src/client/p60/models/asset-validation.json
+!/src/client/p60/models/model-evidence.json
+!/src/client/p60/models/texture-evidence.json
+model-assets.bin
+model-assets.bin.tmp
+
+# New in-game captures may be private. Only commit the example library by default.
+/blueprints/*
+!/blueprints/2x2bunker.blueprint.json
+!/blueprints/base-51695937.base.json
+!/blueprints/default-2x2.blueprint.json
+!/blueprints/newtest.blueprint.json
+!/blueprints/stackshack.blueprint.json
 
 # Keep recorded preview images with the documentation.
 /docs/client/p60/*

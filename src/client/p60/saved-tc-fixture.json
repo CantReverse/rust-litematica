@@ -1,0 +1,5 @@
+{
+  "source": "blueprints/2x2bunker.blueprint.json",
+  "sha256": "1155A1DB90A5F9F5ECC573A6A15B5C342E667E8D4F968CC50C1A945FE713C1CB",
+  "purpose": "Read-only saved TC ghost regression fixture"
+}

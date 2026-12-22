@@ -3,26 +3,29 @@
 Run inside inspect-models.py --interactive to reuse the large loaded bundles.
 No collision meshes, placement proxies, textures or skins are substituted.
 """
-import re, math, hashlib, sys, json
+import re, math, hashlib, json
 from pathlib import Path
 out=Path(__file__).resolve().parent
 if 'env' not in globals():
-    sys.path.insert(0,str(out.parents[3]/'research/tools/asset-python'))
     import UnityPy
     from UnityPy.classes import PPtr
-    source=Path(r'C:\Program Files (x86)\Steam\steamapps\common\Rust\Bundles\shared')
+    source=globals().get('source', Path(r'C:\Program Files (x86)\Steam\steamapps\common\Rust\Bundles\shared'))
     env=UnityPy.load(str(source/'content.bundle'));env.load_file(str(source/'assetscenes.bundle'))
 if 'manifest' not in globals():
     manifest=next(a.container['assets/manifest.asset'].read_typetree() for a in env.assets if 'assets/manifest.asset' in a.container)
 from UnityPy.helpers.MeshHelper import MeshHandler
 guid_paths={r['guid']:r['name'].lower() for r in manifest['guidPaths']+manifest['prefabProperties']}
-scene=next(a for a in env.assets if a.name=='BuildPlayer-AssetScene-prefabs')
 if 'prefab_objects' not in globals():
     prefab_objects={}
-    for ob in scene.objects.values():
-        if ob.type.name=='GameObject':
-            name=ob.read().m_Name.lower()
-            if name.startswith('assets/') and name.endswith('.prefab'):prefab_objects[name]=ob
+    # AssetSceneManifest.json also places some deployables (the furnace and
+    # large box on newer installs) in bootstrap. Keep exact prefab paths.
+    for scene in env.assets:
+        if scene.name not in ('BuildPlayer-AssetScene-prefabs','BuildPlayer-AssetScene-bootstrap'):
+            continue
+        for ob in scene.objects.values():
+            if ob.type.name=='GameObject':
+                name=ob.read().m_Name.lower()
+                if name.startswith('assets/') and name.endswith('.prefab'):prefab_objects[name]=ob
 component_cache={}
 def components(go):
     key=(go.assets_file.name,go.path_id)
@@ -51,8 +54,10 @@ def mesh_data(ptr):
         mesh_cache[key]={'name':m.m_Name,'asset':ob.assets_file.name,'id':ob.path_id,'vertices':[list(v) for v in mh.m_Vertices], 'triangles':[list(t) for sub in mh.get_triangles() for t in sub], 'submeshes':[[list(t) for t in sub] for sub in mh.get_triangles()], 'normals':[list(v[:3]) for v in mh.m_Normals] if mh.m_Normals else [], 'tangents':[list(v) for v in mh.m_Tangents] if mh.m_Tangents else [], 'uv':[list(v[:2]) for v in mh.m_UV0] if mh.m_UV0 else [], 'uv2':[list(v[:2]) for v in mh.m_UV1] if mh.m_UV1 else [], 'colors':[list(v) for v in mh.m_Colors] if mh.m_Colors else []}
     return mesh_cache[key]
 
-building_paths=re.findall(r'\{"([^"]+)",static_cast<Role>',(out/'building_piece.h').read_text())
-deployable_paths=re.findall(r'\{"([^"]+)",\d+u,Kind::',(out/'deployable_catalog.h').read_text())
+building_paths=re.findall(r'\{"([^"]+)",static_cast<Role>',(out.parent/'building_piece.h').read_text(encoding='utf-8'))
+deployable_paths=re.findall(r'\{"([^"]+)",\d+u,Kind::',(out.parent/'deployable_catalog.h').read_text(encoding='utf-8'))
+if (len(building_paths), len(deployable_paths)) != (20, 44):
+    raise ValueError('The P60 catalog requires 20 building pieces and 44 deployables.')
 grades=['twig','wood','stone','metal','toptier']
 requests=[(p,g,p[:-7]+'.'+grade+'.prefab') for p in building_paths for g,grade in enumerate(grades)]+[(p,-1,p) for p in deployable_paths]
 requests=[(p,g,s.replace('floor.triangle.frame.'+grades[g], 'floor.triangle.'+grades[g]+'.frame') if g>=0 and '/floor.triangle.frame/' in s and g!=3 else s.replace('block.stair.spiral.triangle.','stairs.triangle.spiral.') if g>=0 and '/stairs.spiral.triangle/' in s else s) for p,g,s in requests]

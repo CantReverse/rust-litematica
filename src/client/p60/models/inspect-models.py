@@ -1,7 +1,5 @@
 from pathlib import Path
 import sys, json
-root=Path(__file__).resolve().parents[4] / 'research'
-sys.path.insert(0,str(root/'tools/asset-python'))
 import UnityPy
 from UnityPy.classes import PPtr
 out=Path(__file__).resolve().parent

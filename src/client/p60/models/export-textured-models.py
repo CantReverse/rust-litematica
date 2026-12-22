@@ -1,10 +1,30 @@
 """Export exact UVs, material slots and compressed texture mips from local Rust."""
 from pathlib import Path
-import json,struct,math,hashlib
+import argparse,json,struct,math,hashlib
 out=Path(__file__).resolve().parent
+target=out/'model-assets.bin'
+if not __debug__:
+    raise SystemExit('Run Python without -O so asset validation stays enabled.')
 if 'env' not in globals():
-    exec(compile((out/'extract-models.py').read_text().split('exports=[]')[0],'extract-models.py','exec'))
-    exec(compile((out/'texture-bundles.py').read_text(),'texture-bundles.py','exec'))
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--rust-dir',type=Path,default=Path(r'C:\Program Files (x86)\Steam\steamapps\common\Rust'),
+                        help='Installed Rust directory containing Bundles (default: Steam on C:)')
+    parser.add_argument('--force',action='store_true',help='Replace an existing local pack after a successful export')
+    args=parser.parse_args()
+    if target.exists() and not args.force:
+        parser.error('model-assets.bin already exists. Reuse it or pass --force to regenerate.')
+    source=args.rust_dir/'Bundles'/'shared'
+    missing=[name for name in ('content.bundle','assetscenes.bundle') if not (source/name).is_file()]
+    if not any(source.glob('textures.*.bundle')):
+        missing.append('textures.*.bundle')
+    if missing:
+        parser.error(f"Missing {', '.join(missing)} in {source}. Set --rust-dir to the Rust installation folder.")
+    print('Reading installed Rust assets. Loading the bundles may take several minutes.',flush=True)
+    exec(compile((out/'extract-models.py').read_text(encoding='utf-8').split('exports=[]')[0],'extract-models.py','exec'))
+    missing=[path for _,_,path in requests if path not in prefab_objects]
+    if missing:
+        raise SystemExit('This Rust installation is missing P60 prefabs:\n'+'\n'.join(missing))
+    exec(compile((out/'texture-bundles.py').read_text(encoding='utf-8'),'texture-bundles.py','exec'))
     texture_bundles=register_textures(env,source)
 tex_readers=[];tex_keys={};tex_rows=[];mat_rows=[];mat_keys={};models=[];model_rows=[]
 NONE=0xffffffff
@@ -76,7 +96,7 @@ for canonical,grade,path in requests:
     model_rows.append({'canonical':canonical,'grade':grade,'source_prefab':path,'vertices':len(vertices),'triangles':len(indices)//3,'groups':groups,'parts':evidence,'bounds':{'min':low,'max':high}})
     print(len(models),Path(path).name,len(vertices),len(groups),flush=True)
 assert len(models)==144
-pack=out/'model-assets.bin'
+pack=out/'model-assets.bin.tmp'
 with pack.open('wb') as f:
     f.write(b'RLMAT050');f.write(struct.pack('<3I',len(models),len(mat_rows),len(tex_rows)))
     for vertices,indices,groups,bounds,path in models:
@@ -95,5 +115,10 @@ with pack.open('wb') as f:
         f.write(struct.pack('<5I',row['width'],row['height'],row['mips'],row['dxgi_format'],len(data)));f.write(data);f.write(b'\0'*((-len(data))%4))
 with pack.open('rb') as f:digest=hashlib.file_digest(f,'sha256').hexdigest()
 evidence={'source':'Installed Rust client; read-only','models':model_rows,'materials':mat_rows,'textures':tex_rows,'pack_bytes':pack.stat().st_size,'pack_sha256':digest,'method':'Original renderer material slots, mesh UV0/UV1, normals/tangents, base color/normal/metallic-smoothness/AO textures and original compressed mip chains. No generated material patterns or face labels. Dynamic weather, reflections, emission effects and skins are outside the preview renderer.'}
-(out/'texture-evidence.json').write_text(json.dumps(evidence,indent=2)+'\n')
-print('EXPORTED',len(models),'models',len(mat_rows),'materials',len(tex_rows),'textures',pack.stat().st_size,'bytes',flush=True)
+# Keep the checked-in P60 evidence intact even if the game has been updated.
+local_evidence=out/'texture-evidence.local.json'
+temp_evidence=out/'texture-evidence.local.json.tmp'
+temp_evidence.write_text(json.dumps(evidence,indent=2)+'\n',encoding='utf-8')
+pack.replace(target)
+temp_evidence.replace(local_evidence)
+print('EXPORTED',len(models),'models',len(mat_rows),'materials',len(tex_rows),'textures',target.stat().st_size,'bytes',flush=True)
